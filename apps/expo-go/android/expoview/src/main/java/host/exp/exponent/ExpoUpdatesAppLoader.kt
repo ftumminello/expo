@@ -49,7 +49,7 @@ import kotlin.time.toDuration
 private const val UPDATE_AVAILABLE_EVENT = "updateAvailable"
 private const val UPDATE_NO_UPDATE_AVAILABLE_EVENT = "noUpdateAvailable"
 private const val UPDATE_ERROR_EVENT = "error"
-private val EAS_UPDATE_HOSTS = setOf("u.expo.dev", "staging-u.expo.dev")
+internal val EAS_UPDATE_HOSTS = setOf("u.expo.dev", "staging-u.expo.dev")
 
 /**
  * Entry point to expo-updates in Expo Go. Fulfills many of the
@@ -355,7 +355,7 @@ class ExpoUpdatesAppLoader @JvmOverloads constructor(
       headers["Exponent-Version"] = versionName
     }
     val sessionSecret = sessionRepository.getActiveSessionSecret()
-    if (sessionSecret != null) {
+    if (sessionSecret != null && manifestUrl.scheme == "https" && manifestUrl.host in EAS_UPDATE_HOSTS) {
       headers["Expo-Session"] = sessionSecret
     }
 

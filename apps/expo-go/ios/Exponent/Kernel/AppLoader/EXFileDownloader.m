@@ -98,7 +98,7 @@ NSTimeInterval const EXFileDownloaderDefaultTimeoutInterval = 60;
   [request setValue:[EXClientReleaseType clientReleaseType] forHTTPHeaderField:@"Expo-Client-Release-Type"];
 
   NSString *sessionSecret = [[EXSession sharedInstance] sessionSecret];
-  if (sessionSecret) {
+  if (sessionSecret && [EXApiUtil canSendSessionTo:request.URL]) {
     [request setValue:sessionSecret forHTTPHeaderField:@"Expo-Session"];
   }
 }
