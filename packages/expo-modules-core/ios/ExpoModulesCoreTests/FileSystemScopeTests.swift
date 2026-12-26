@@ -66,6 +66,35 @@ final class FileSystemScopeTests {
   }
 
   @Test
+  func `a read-only file is readable and its neighbors are denied`() {
+    let assets = container.appendingPathComponent("Library/Application Support/.expo-internal")
+    let config = AppContextConfig(
+      scopedDocumentDirectory: ownDocuments,
+      cacheDirectory: ownCaches,
+      applicationSupportDirectory: ownCaches,
+      temporaryDirectory: ownTemporary,
+      userDefaults: .standard,
+      keychainServicePrefix: "",
+      readOnlyFiles: [assets.appendingPathComponent("own.db")]
+    )
+    func access(_ name: String) -> FileSystemUtilities.LocalPathAccess {
+      return FileSystemUtilities.localPathAccess(
+        assets.appendingPathComponent(name),
+        internalDirectories: [ownDocuments, ownCaches, ownTemporary],
+        readOnlyFiles: config.readOnlyFiles,
+        scoped: true,
+        bundleDirectory: bundle,
+        temporaryDirectory: temporary,
+        containerDirectory: container
+      )
+    }
+    #expect(access("own.db") == .read)
+    #expect(access("../.expo-internal/own.db") == .read)
+    #expect(access("peer.db") == .denied)
+    #expect(access("own.db/child") == .denied)
+  }
+
+  @Test
   func `parent references cannot leave the own directory`() {
     let escaped = URL(fileURLWithPath: ownDocuments.path + "/../peer/file.txt")
     #expect(access(escaped) == .denied)

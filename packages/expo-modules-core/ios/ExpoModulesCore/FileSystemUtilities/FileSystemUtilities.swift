@@ -74,7 +74,7 @@ public struct FileSystemUtilities {
     guard let appContext else {
       return [.read, .write]
     }
-    switch localPathAccess(path, internalDirectories: internalDirectories(appContext.config), scoped: appContext.config.scoped) {
+    switch localPathAccess(path, internalDirectories: internalDirectories(appContext.config), readOnlyFiles: appContext.config.readOnlyFiles, scoped: appContext.config.scoped) {
     case .readWrite:
       return [.read, .write]
     case .read:
@@ -91,7 +91,7 @@ public struct FileSystemUtilities {
     guard let appContext else {
       return [.none]
     }
-    switch localPathAccess(url, internalDirectories: internalDirectories(appContext.config), scoped: appContext.config.scoped) {
+    switch localPathAccess(url, internalDirectories: internalDirectories(appContext.config), readOnlyFiles: appContext.config.readOnlyFiles, scoped: appContext.config.scoped) {
     case .readWrite:
       return [.read, .write]
     case .read:
@@ -117,6 +117,7 @@ public struct FileSystemUtilities {
   static func localPathAccess(
     _ url: URL,
     internalDirectories: [URL?],
+    readOnlyFiles: [URL] = [],
     scoped: Bool,
     bundleDirectory: URL = Bundle.main.bundleURL,
     temporaryDirectory: URL = FileManager.default.temporaryDirectory,
@@ -136,6 +137,9 @@ public struct FileSystemUtilities {
       return .read
     }
     if scoped {
+      if readOnlyFiles.contains(where: { resolvedPath($0) == path }) {
+        return .read
+      }
       if isReactNativeTemporaryFile(path, temporaryDirectory: temporaryDirectory) {
         return .read
       }
