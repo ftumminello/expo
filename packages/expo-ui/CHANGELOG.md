@@ -1,5 +1,11 @@
 # Changelog
 
+## 59.0.7
+
+### Patch Changes
+
+- [iOS] Report `RNHostView` sizes after SwiftUI's update instead of inside it, which could crash the app when the new size resized a nested `Host`. ([#55942](https://github.com/expo/expo/pull/55942) by [@PhillipFraThailand](https://github.com/PhillipFraThailand))
+
 ## 59.0.6
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # expo-modules-cli
 
+## 0.6.1
+
+### Patch Changes
+
+- Support `typegen.types` in `expo-module.config.json` to map external, platform convertible, `SharedRef<T>`, or unmodeled native types to inline TypeScript types or type-only imports (`{ from, name?, as? }`). ([#55952](https://github.com/expo/expo/pull/55952) by [@tsapeta](https://github.com/tsapeta))
+- Support configuring the `expo-modules typegen` output path via `typegen.output` in `expo-module.config.json`. ([#55949](https://github.com/expo/expo/pull/55949) by [@tsapeta](https://github.com/tsapeta))
+- Emit pure TypeScript types to `src/package.generated.ts` by default from `expo-modules typegen`: stop emitting a default `requireOptionalNative` export and render `Enumerable` enums as literal union types instead of runtime TS `enum`s. If migrating an existing `src/native.types.ts`, rename it to `src/package.generated.ts` before regenerating (to preserve top-level doc comments) or set `typegen.output` / `--out`, call `requireNative<NativePackage>(...)` (iOS-only) or `requireOptionalNative<NativePackage>(...)` in your package's own TypeScript code, and replace enum member references with literal values (per-case enum doc comments are no longer preserved on literal unions). ([#55954](https://github.com/expo/expo/pull/55954) by [@tsapeta](https://github.com/tsapeta))
+
 ## 0.6.0
 
 ### Minor Changes
