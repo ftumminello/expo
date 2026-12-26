@@ -144,9 +144,8 @@ jobs:
     needs: detect-platform-changes
     # Draft pull requests skip the build jobs, and so the e2e jobs that need them.
     # Marking the pull request ready for review runs them.
-    if: >-
-      needs.detect-platform-changes.outputs.should_build_ios == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # TEMP (measurement only, drop before merge): skip iOS on this PR.
+    if: false
     permissions:
       # REQUIRED: Allow updating fingerprint in action caches
       actions: write
@@ -266,7 +265,8 @@ jobs:
 
   ios-test-e2e:
     needs: [ios-build, detect-platform-changes]
-    if: needs.detect-platform-changes.outputs.should_test_ios == 'true'
+    # TEMP (measurement only, drop before merge): skip iOS on this PR.
+    if: false
     runs-on: blacksmith-6vcpu-macos-26
     steps:
       - name: 👀 Checkout
@@ -390,9 +390,8 @@ jobs:
   android-build:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     needs: detect-platform-changes
-    if: >-
-      needs.detect-platform-changes.outputs.should_build_android == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # TEMP (measurement only, drop before merge): run on this draft PR.
+    if: needs.detect-platform-changes.outputs.should_build_android == 'true'
     permissions:
       # REQUIRED: Allow updating fingerprint in action caches
       actions: write
