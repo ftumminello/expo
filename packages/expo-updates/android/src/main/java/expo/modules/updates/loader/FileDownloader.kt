@@ -1042,7 +1042,7 @@ class FileDownloader(
         }
       }
       .apply {
-        for ((key, value) in configuration.requestHeaders) {
+        for ((key, value) in configuration.requestHeaders + configuration.manifestRequestHeaders) {
           header(key, value)
         }
       }

@@ -241,6 +241,30 @@ class FileDownloaderTests {
     #expect(actual.value(forHTTPHeaderField: "expo-updates-environment") == "custom")
   }
 
+  @Test
+  func `manifest request headers are sent only with the manifest request`() throws {
+    let config = try UpdatesConfig.config(fromDictionary: [
+      UpdatesConfig.EXUpdatesConfigUpdateUrlKey: "https://u.expo.dev/00000000-0000-0000-0000-000000000000",
+      UpdatesConfig.EXUpdatesConfigRuntimeVersionKey: "1.0",
+      UpdatesConfig.EXUpdatesConfigRequestHeadersKey: ["expo-channel-name": "main"],
+      UpdatesConfig.EXUpdatesConfigManifestRequestHeadersKey: ["test-credential": "secret"]
+    ])
+    let downloader = FileDownloader(
+      config: config,
+      logger: logger,
+      updatesDirectory: updatesDirectory,
+      database: db
+    )
+
+    let manifestRequest = downloader.createManifestRequest(withURL: config.updateUrl, extraHeaders: nil)
+    let assetRequest = try downloader.createGenericRequest(withURL: #require(URL(string: "https://example.com")), extraHeaders: [:])
+
+    #expect(manifestRequest.value(forHTTPHeaderField: "test-credential") == "secret")
+    #expect(manifestRequest.value(forHTTPHeaderField: "expo-channel-name") == "main")
+    #expect(assetRequest.value(forHTTPHeaderField: "test-credential") == nil)
+    #expect(config.requestHeaders == ["expo-channel-name": "main"])
+  }
+
   // MARK: - get extra headers
 
   @Test

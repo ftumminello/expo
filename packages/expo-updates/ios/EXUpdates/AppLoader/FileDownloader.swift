@@ -112,9 +112,14 @@ public final class FileDownloader {
     updatesDirectory: URL,
     database: UpdatesDatabase
   ) {
+    let urlSessionConfiguration = URLSessionConfiguration.default
+    if !config.manifestRequestHeaders.isEmpty {
+      // URLCache writes request headers to disk
+      urlSessionConfiguration.urlCache = nil
+    }
     self.init(
       config: config,
-      urlSessionConfiguration: URLSessionConfiguration.default,
+      urlSessionConfiguration: urlSessionConfiguration,
       logger: logger,
       updatesDirectory: updatesDirectory,
       database: database
@@ -489,7 +494,7 @@ public final class FileDownloader {
       request.setValue(previousFatalError.truncate(toMaxLength: 1024), forHTTPHeaderField: "Expo-Fatal-Error")
     }
 
-    for (key, value) in config.requestHeaders {
+    for (key, value) in config.requestHeaders.merging(config.manifestRequestHeaders, uniquingKeysWith: { _, new in new }) {
       request.setValue(value, forHTTPHeaderField: key)
     }
 
