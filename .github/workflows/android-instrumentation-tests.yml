@@ -45,10 +45,11 @@ concurrency:
 
 jobs:
   test:
+    # TEMP: draft check removed to measure this draft PR; drop this commit before review.
     # Draft pull requests skip the emulator tests. Marking the pull request ready for review runs them.
     if: >-
       github.event_name != 'pull_request' ||
-      (!github.event.pull_request.draft &&
+      (true &&
        (github.event.pull_request.head.repo.full_name != github.repository ||
         !startsWith(github.head_ref, 'changeset-release/')))
     runs-on: ubuntu-24.04
